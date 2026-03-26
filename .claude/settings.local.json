@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run:*)",
+      "Bash(taskkill /F /IM node.exe)",
+      "Bash(npx shadcn@latest init --yes)",
+      "Bash(printf \"0\\\\n5\\\\n\")",
+      "Bash(npx shadcn@latest init)",
+      "Bash(npx shadcn@latest add --all --yes)",
+      "Bash(npx shadcn@latest add accordion alert alert-dialog avatar badge breadcrumb button calendar card carousel chart checkbox collapsible command context-menu dialog drawer dropdown-menu form hover-card input input-otp label menubar navigation-menu pagination popover progress radio-group resizable scroll-area select separator sheet skeleton slider sonner switch table tabs textarea toast toggle toggle-group tooltip --yes)",
+      "Bash(npx shadcn@latest add accordion alert alert-dialog avatar badge breadcrumb button calendar card carousel chart checkbox collapsible command context-menu dialog drawer dropdown-menu form hover-card input input-otp label menubar navigation-menu pagination popover progress radio-group resizable scroll-area select separator sheet skeleton slider sonner switch table tabs textarea toggle toggle-group tooltip --yes)",
+      "Bash(npx shadcn@latest add accordion alert alert-dialog avatar badge breadcrumb button calendar card carousel chart checkbox collapsible command context-menu dialog drawer dropdown-menu form hover-card input input-otp label menubar navigation-menu pagination popover progress radio-group resizable scroll-area select separator sheet skeleton slider sonner switch table tabs textarea toggle toggle-group tooltip --yes --overwrite)",
+      "Bash(ls D:/solarflow/src/app/\\\\\\(dashboard\\\\\\)/dashboard/b2c/)",
+      "Bash(ls D:/solarflow/src/app/\\\\\\(dashboard\\\\\\)/dashboard/b2b/)",
+      "Bash(ls:*)"
+    ]
+  }
+}
