@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, Clock, AlertTriangle, CheckCircle2,
@@ -10,6 +10,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ROLES, getDaysInStage, isStuck } from "@/lib/pipeline-config";
 import { ProjectDetailSheet } from "./project-detail-sheet";
+import { updateProject, validateProjectStage } from "@/lib/project-store";
 
 const ROLE_COLORS = {
   SALES:     { bg: "bg-orange-500", light: "bg-orange-50", text: "text-orange-700", border: "border-orange-200", dot: "bg-orange-400", headerBg: "bg-orange-50", topBorder: "border-t-orange-400" },
@@ -152,6 +153,10 @@ export function StagePage({ stageId, stages, projects, pipelineType, basePath, p
   const [sheetOpen, setSheetOpen] = useState(false);
   const [localProjects, setLocalProjects] = useState(projects);
 
+  useEffect(() => {
+    setLocalProjects(projects);
+  }, [projects]);
+
   if (!stage) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -175,7 +180,7 @@ export function StagePage({ stageId, stages, projects, pipelineType, basePath, p
     setSheetOpen(true);
   };
 
-  const moveProject = (project, direction) => {
+  const moveProject = async (project, direction) => {
     const update = (p) => {
       const target = p.currentStage + direction;
       if (target < 1 || target > stages.length) return p;
@@ -207,8 +212,31 @@ export function StagePage({ stageId, stages, projects, pipelineType, basePath, p
         };
       }
     };
-    setLocalProjects(prev => prev.map(p => p.id !== project.id ? p : update(p)));
-    setSelectedProject(prev => prev?.id !== project.id ? prev : update(prev));
+    
+    const updatedProject = update(project);
+    
+    try {
+      setLocalProjects(prev => prev.map(p => p.id !== project.id ? p : updatedProject));
+      setSelectedProject(prev => prev?.id !== project.id ? prev : updatedProject);
+      
+      // Update Firebase
+      await updateProject(pipelineType, project.id, updatedProject);
+      
+      // Validate stage was updated correctly
+      const validation = await validateProjectStage(pipelineType, project.id, updatedProject.currentStage);
+      
+      if (!validation.matches) {
+        console.error(`Stage mismatch: Expected ${updatedProject.currentStage}, Firebase has ${validation.actual}`);
+        alert(`Warning: Stage update may not have saved correctly. Expected Stage ${updatedProject.currentStage}, but Firebase shows Stage ${validation.actual}`);
+      } else {
+        console.log(`✅ Stage update validated: Order ${project.id} is now at Stage ${updatedProject.currentStage}`);
+      }
+    } catch (error) {
+      console.error("Error moving project:", error);
+      alert("Failed to move order. Please try again.");
+      setLocalProjects(prev => prev.map(p => p.id !== project.id ? p : project));
+      setSelectedProject(prev => prev?.id !== project.id ? prev : project);
+    }
   };
 
   const handleMoveNext = (project) => moveProject(project, 1);

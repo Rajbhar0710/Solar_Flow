@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, X, ChevronDown, ChevronRight as ChevronRightIcon,
-  GitBranch, Building2, Circle, PlusCircle,
+  GitBranch, Building2, Circle, PlusCircle, Settings, Users, UserPlus, Database,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { B2C_STAGES, B2B_STAGES, ROLES } from "@/lib/pipeline-config";
@@ -84,7 +84,10 @@ function PipelineSection({ title, icon: Icon, baseHref, stages, pipelineType, pa
           </span>
         </Link>
         <button
-          onClick={() => setOpen(v => !v)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(v => !v);
+          }}
           className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors shrink-0"
         >
           <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")} />
@@ -105,7 +108,7 @@ function PipelineSection({ title, icon: Icon, baseHref, stages, pipelineType, pa
                 href={stageHref}
                 onClick={onClose}
                 className={cn(
-                  "flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors group",
+                  "flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors group overflow-hidden",
                   isActive
                     ? "bg-primary-50 text-primary-700"
                     : "text-gray-500 hover:bg-gray-100 hover:text-gray-800"
@@ -178,12 +181,12 @@ export function Sidebar({ open, onClose }) {
             onClick={onClose}
           />
 
-          {/* Add Project */}
+          {/* Add Orders */}
           <NavLink
-            href="/dashboard/add-project"
+            href="/dashboard/add-orders"
             icon={PlusCircle}
-            label="Add Project"
-            active={pathname === "/dashboard/add-project"}
+            label="Add Orders"
+            active={pathname === "/dashboard/add-orders"}
             onClick={onClose}
           />
 
@@ -215,6 +218,26 @@ export function Sidebar({ open, onClose }) {
             onClose={onClose}
             defaultOpen={pathname.startsWith("/dashboard/b2b")}
           />
+
+          {/* Spacer */}
+          <div className="pt-2 pb-1">
+            <p className="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Settings</p>
+          </div>
+
+          {/* Settings Link */}
+          <Link
+            href="/dashboard/settings"
+            onClick={onClose}
+            className={cn(
+              "flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold transition-colors rounded-lg",
+              pathname.startsWith("/dashboard/settings")
+                ? "text-primary-700"
+                : "text-gray-700 hover:bg-gray-100"
+            )}
+          >
+            <Settings className={cn("h-4 w-4 shrink-0", pathname.startsWith("/dashboard/settings") ? "text-primary-600" : "text-gray-500")} />
+            <span>Settings</span>
+          </Link>
 
         </nav>
 

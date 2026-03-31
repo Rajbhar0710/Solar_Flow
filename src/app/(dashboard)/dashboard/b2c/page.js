@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { LayoutGrid, List, Users, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { B2C_STAGES, ROLES, isStuck } from "@/lib/pipeline-config";
-import { B2C_PROJECTS } from "@/lib/mock-pipeline-data";
-import { getStoredProjects } from "@/lib/project-store";
+import { getStoredProjects, updateProject, validateProjectStage } from "@/lib/project-store";
 import { PipelineBoard } from "@/components/pipeline/pipeline-board";
 import { PipelineList } from "@/components/pipeline/pipeline-list";
 import { PipelineFilters } from "@/components/pipeline/pipeline-filters";
@@ -53,7 +52,34 @@ export default function B2CPipelinePage() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedProject, setSelectedProject] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [projects, setProjects] = useState(() => [...B2C_PROJECTS, ...getStoredProjects("b2c")]);
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    
+    const loadProjects = async () => {
+      try {
+        setLoading(true);
+        const storedProjects = await getStoredProjects("b2c");
+        if (mounted) {
+          setProjects(storedProjects);
+        }
+      } catch (error) {
+        console.error("Error loading B2C projects:", error);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+    
+    loadProjects();
+    
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const filteredProjects = useMemo(() => {
     return projects.filter(p => {
@@ -94,7 +120,7 @@ export default function B2CPipelinePage() {
     setSheetOpen(true);
   };
 
-  const moveProject = (project, direction) => {
+  const moveProject = async (project, direction) => {
     const update = (p) => {
       const targetStage = p.currentStage + direction;
       if (targetStage < 1 || targetStage > B2C_STAGES.length) return p;
@@ -127,8 +153,32 @@ export default function B2CPipelinePage() {
         };
       }
     };
-    setProjects(prev => prev.map(p => p.id !== project.id ? p : update(p)));
-    setSelectedProject(prev => prev?.id !== project.id ? prev : update(prev));
+    
+    const updatedProject = update(project);
+    
+    try {
+      setProjects(prev => prev.map(p => p.id !== project.id ? p : updatedProject));
+      setSelectedProject(prev => prev?.id !== project.id ? prev : updatedProject);
+      
+      // Update Firebase
+      await updateProject("b2c", project.id, updatedProject);
+      
+      // Validate stage was updated correctly
+      const validation = await validateProjectStage("b2c", project.id, updatedProject.currentStage);
+      
+      if (!validation.matches) {
+        console.error(`Stage mismatch: Expected ${updatedProject.currentStage}, Firebase has ${validation.actual}`);
+        alert(`Warning: Stage update may not have saved correctly. Expected Stage ${updatedProject.currentStage}, but Firebase shows Stage ${validation.actual}`);
+      } else {
+        console.log(`✅ Stage update validated: Order ${project.id} is now at Stage ${updatedProject.currentStage}`);
+      }
+    } catch (error) {
+      console.error("Error moving project:", error);
+      alert("Failed to move order. Please try again.");
+      // Revert the change if Firestore update fails
+      setProjects(prev => prev.map(p => p.id !== project.id ? p : project));
+      setSelectedProject(prev => prev?.id !== project.id ? prev : project);
+    }
   };
 
   const handleMoveNext = (project) => moveProject(project, 1);

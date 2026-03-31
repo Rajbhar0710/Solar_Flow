@@ -1,7 +1,8 @@
 "use client";
 
-import { Menu, Search, Bell, LogOut, User, Settings } from "lucide-react";
+import { Menu, Search, Bell, LogOut, User, Settings, Plus, ChevronDown, Home, Factory } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth-context";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -22,6 +23,43 @@ const notifications = [
 
 export function Header({ onMenuClick }) {
   const router = useRouter();
+  const { user } = useAuth();
+
+  const getUserDisplayName = () => {
+    if (!user) return "User";
+    
+    if (user.userDoc && user.userDoc.firstName) {
+      const { firstName, lastName } = user.userDoc;
+      return lastName ? `${firstName} ${lastName}` : firstName;
+    }
+    
+    return user.displayName || "User";
+  };
+
+  const getUserEmail = () => {
+    if (!user) return "";
+    return user.email || "";
+  };
+
+  const getInitials = () => {
+    if (!user) return "U";
+    
+    if (user.userDoc && user.userDoc.firstName) {
+      const { firstName, lastName } = user.userDoc;
+      const firstInitial = firstName ? firstName[0] : '';
+      const lastInitial = lastName ? lastName[0] : '';
+      return (firstInitial + lastInitial).toUpperCase();
+    }
+    
+    const displayName = user.displayName || "";
+    if (displayName) {
+      return displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    }
+    
+    const email = user.email || "";
+    const emailName = email.split('@')[0];
+    return emailName.substring(0, 2).toUpperCase();
+  };
 
   return (
     <header className="sticky top-0 z-10 h-16 bg-white border-b border-gray-200 px-4 lg:px-8 flex items-center justify-between">
@@ -46,6 +84,47 @@ export function Header({ onMenuClick }) {
 
       {/* Right */}
       <div className="flex items-center gap-3">
+        {/* Quick Actions */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors shadow-sm">
+              <Plus className="h-4 w-4" />
+              <span>Add Order</span>
+              <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64">
+            <DropdownMenuLabel className="text-sm font-semibold text-gray-900 px-3 py-2">
+              Quick Actions
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem 
+              onClick={() => router.push("/dashboard/add-orders")}
+              className="px-3 py-2.5 gap-3 cursor-pointer"
+            >
+              <div className="h-8 w-8 rounded-lg bg-primary-50 flex items-center justify-center shrink-0">
+                <Home className="h-4 w-4 text-primary-600" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">Add B2C Order</p>
+                <p className="text-xs text-gray-500">Individual residential solar order</p>
+              </div>
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={() => router.push("/dashboard/add-orders")}
+              className="px-3 py-2.5 gap-3 cursor-pointer"
+            >
+              <div className="h-8 w-8 rounded-lg bg-green-50 flex items-center justify-center shrink-0">
+                <Factory className="h-4 w-4 text-green-600" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">Add B2B Order</p>
+                <p className="text-xs text-gray-500">Bulk business order</p>
+              </div>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         {/* Notifications */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -78,11 +157,11 @@ export function Header({ onMenuClick }) {
           <DropdownMenuTrigger asChild>
             <button className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
               <div className="h-8 w-8 rounded-full bg-primary-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
-                AD
+                {getInitials()}
               </div>
               <div className="hidden sm:block text-left">
-                <p className="text-sm font-semibold text-gray-800 leading-none">Admin User</p>
-                <p className="text-[11px] text-gray-400 mt-0.5">All Access</p>
+                <p className="text-sm font-semibold text-gray-800 leading-none truncate max-w-32">{getUserDisplayName()}</p>
+                <p className="text-[11px] text-gray-400 mt-0.5 truncate max-w-32">{getUserEmail()}</p>
               </div>
             </button>
           </DropdownMenuTrigger>
@@ -91,11 +170,11 @@ export function Header({ onMenuClick }) {
             <div className="px-3 py-3 border-b border-gray-100">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-primary-600 flex items-center justify-center text-white text-sm font-bold shrink-0">
-                  AD
+                  {getInitials()}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-gray-900 truncate">Admin User</p>
-                  <p className="text-[11px] text-gray-400">admin@solarflow.in</p>
+                  <p className="text-sm font-bold text-gray-900 truncate">{getUserDisplayName()}</p>
+                  <p className="text-[11px] text-gray-400">{getUserEmail()}</p>
                 </div>
               </div>
             </div>

@@ -1,5 +1,7 @@
 import * as React from "react"
+import app from "@/lib/firebase";
 
+console.log(app);
 import { cn } from "@/lib/utils"
 
 const Card = React.forwardRef(({ className, ...props }, ref) => (
