@@ -1,8 +1,8 @@
 "use client";
 
-import { Layers, Activity, AlertTriangle, CheckCircle2, TrendingUp } from "lucide-react";
+import { Layers, Activity, AlertTriangle, CheckCircle2 } from "lucide-react";
 
-export function PipelineStats({ projects, stages, pipelineType }) {
+export function PipelineStats({ projects, stages }) {
   const total = projects.length;
 
   const closed = projects.filter(p => {
@@ -21,36 +21,36 @@ export function PipelineStats({ projects, stages, pipelineType }) {
 
   const stats = [
     {
-      label: "Total",
+      label: "Total Orders",
       value: total,
       icon: Layers,
-      iconBg: "bg-gray-100",
-      iconColor: "text-gray-600",
-      valueColor: "text-gray-900",
+      bg: "bg-muted/60",
+      iconColor: "text-muted-foreground",
+      valueColor: "text-foreground",
     },
     {
       label: "Active",
       value: active,
       icon: Activity,
-      iconBg: "bg-primary-50",
-      iconColor: "text-primary-600",
-      valueColor: "text-primary-700",
+      bg: "bg-primary-50 dark:bg-primary-900/20",
+      iconColor: "text-primary-600 dark:text-primary-400",
+      valueColor: "text-primary-700 dark:text-primary-400",
     },
     {
       label: "Stuck",
       value: stuck,
       icon: AlertTriangle,
-      iconBg: "bg-red-50",
-      iconColor: "text-red-500",
-      valueColor: "text-red-600",
+      bg: "bg-danger-50 dark:bg-danger-900/20",
+      iconColor: "text-danger-500 dark:text-danger-400",
+      valueColor: "text-danger-600 dark:text-danger-400",
     },
     {
       label: "Closed",
       value: closed,
       icon: CheckCircle2,
-      iconBg: "bg-green-50",
-      iconColor: "text-green-600",
-      valueColor: "text-green-700",
+      bg: "bg-success-50 dark:bg-success-800/20",
+      iconColor: "text-success-600 dark:text-success-500",
+      valueColor: "text-success-700 dark:text-success-400",
     },
   ];
 
@@ -61,14 +61,14 @@ export function PipelineStats({ projects, stages, pipelineType }) {
         return (
           <div
             key={stat.label}
-            className="bg-white rounded-xl border border-gray-200 px-4 py-3.5 flex items-center gap-3 shadow-sm"
+            className="bg-card border border-border rounded-xl px-4 py-3.5 flex items-center gap-3"
           >
-            <div className={`h-9 w-9 rounded-lg ${stat.iconBg} flex items-center justify-center shrink-0`}>
-              <Icon className={`h-4.5 w-4.5 ${stat.iconColor}`} />
+            <div className={`h-9 w-9 rounded-lg ${stat.bg} flex items-center justify-center shrink-0`}>
+              <Icon className={`h-[18px] w-[18px] ${stat.iconColor}`} />
             </div>
             <div>
               <p className={`text-2xl font-bold leading-none ${stat.valueColor}`}>{stat.value}</p>
-              <p className="text-xs text-gray-400 mt-0.5 font-medium">{stat.label}</p>
+              <p className="text-xs text-muted-foreground mt-0.5 font-medium">{stat.label}</p>
             </div>
           </div>
         );
