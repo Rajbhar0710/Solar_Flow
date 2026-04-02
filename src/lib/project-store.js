@@ -1,6 +1,6 @@
 // Firestore project store
 import { db } from "@/lib/firebase";
-import { collection, getDocs, query, orderBy, serverTimestamp, doc, updateDoc, setDoc } from "firebase/firestore";
+import { collection, getDocs, query, orderBy, serverTimestamp, doc, updateDoc, setDoc, getDoc } from "firebase/firestore";
 
 const COLLECTION_NAME = "orders";
 
@@ -92,32 +92,39 @@ export async function generateB2BId() {
   }
 }
 
-// New function to validate stage after update
+// Optimized validation that checks Firestore directly without relying on cached data
 export async function validateProjectStage(type, orderId, expectedStage) {
   try {
     if (typeof window === "undefined") return { matches: true };
     
-    const allProjects = await getStoredProjects(type);
-    const project = allProjects.find(p => p.id === orderId);
+    // Query Firestore directly instead of using potentially cached getStoredProjects
+    // Add longer delay to ensure Firebase consistency
+    await new Promise(resolve => setTimeout(resolve, 800));
     
-    if (!project) {
-      console.error(`Project ${orderId} not found for validation`);
-      return { matches: false, actual: null, error: "Project not found" };
+    const orderDocRef = doc(db, COLLECTION_NAME, type, "orders", orderId);
+    const docSnap = await getDoc(orderDocRef);
+    
+    if (!docSnap.exists()) {
+      console.error(`❌ Project document ${orderId} not found in Firestore`);
+      return { matches: false, actual: null, error: "Document not found" };
     }
     
-    const matches = project.currentStage === expectedStage;
+    const project = docSnap.data();
+    const actualStage = project.currentStage;
+    const matches = actualStage === expectedStage;
     
     if (!matches) {
-      console.warn(`Stage mismatch for ${orderId}: Expected ${expectedStage}, got ${project.currentStage}`);
+      console.warn(`⚠️ Stage validation mismatch for ${orderId}: Expected ${expectedStage}, Firestore has ${actualStage}`);
+      console.warn(`Check if document structure has currentStage field, or if Firebase Rules are blocking updates`);
     }
     
     return {
       matches,
-      actual: project.currentStage,
+      actual: actualStage,
       expected: expectedStage,
     };
   } catch (error) {
-    console.error(`Error validating ${type} order ${orderId}:`, error);
-    return { matches: false, error: error.message };
+    console.error(`❌ Error validating ${type} order ${orderId}:`, error);
+    return { matches: false, actual: null, error: error.message };
   }
 }

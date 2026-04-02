@@ -13,7 +13,6 @@ import { B2C_STAGES, B2B_STAGES, isStuck } from "@/lib/pipeline-config";
 
 const TODAY = "2026-03-26";
 
-/* ── Helpers ─────────────────────────────────────────────────────── */
 function computeStats(projects, stages) {
   const total  = projects.length;
   const closed = projects.filter(p => stages.find(s => s.id === p.currentStage)?.isFinal).length;
@@ -30,14 +29,22 @@ const STAGE_ROLE_HEX = {
   WAREHOUSE: "#22c55e", INSTALL: "#a855f7",
 };
 
-/* ── Metric card ────────────────────────────────────────────────── */
 function MetricCard({ label, value, sub, icon: Icon, accent, loading }) {
   return (
-    <div className="bg-card border border-border rounded-xl px-5 py-4 flex items-center gap-4">
+    <div
+      className={cn(
+        "bg-card border border-border rounded-xl px-5 py-4 flex items-center gap-4",
+        "shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 ease-out cursor-pointer"
+      )}
+    >
       <div className={cn("h-9 w-9 rounded-xl flex items-center justify-center shrink-0", accent.bg)}>
-        <Icon className={cn("h-[17px] w-[17px]", accent.icon)} />
+        {loading ? (
+          <div className="h-5 w-5 rounded bg-muted animate-pulse" />
+        ) : (
+          <Icon className={cn("h-[17px] w-[17px]", accent.icon)} />
+        )}
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         {loading ? (
           <>
             <div className="h-5 w-12 bg-muted rounded animate-pulse mb-1" />
@@ -55,7 +62,6 @@ function MetricCard({ label, value, sub, icon: Icon, accent, loading }) {
   );
 }
 
-/* ── Recent order row ───────────────────────────────────────────── */
 function OrderRow({ project, stages, type, onClick }) {
   const stage    = stages.find(s => s.id === project.currentStage);
   const hex      = STAGE_ROLE_HEX[stage?.role] || "#888";
@@ -75,19 +81,16 @@ function OrderRow({ project, stages, type, onClick }) {
       onClick={() => onClick(project)}
       className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors border-b border-border/40 last:border-0 text-left group"
     >
-      {/* Stage dot */}
       <span
         className="h-2 w-2 rounded-full shrink-0"
         style={{ backgroundColor: isClosed ? "#22c55e" : stuck ? "#ef4444" : hex }}
       />
 
-      {/* Name + sub */}
       <div className="flex-1 min-w-0">
         <p className="text-[13px] font-semibold text-foreground truncate">{name}</p>
         {sub && <p className="text-[11px] text-muted-foreground/60 truncate mt-0.5">{sub}</p>}
       </div>
 
-      {/* Stage badge */}
       <div className="shrink-0 flex items-center gap-2">
         <span
           className="text-[10.5px] font-semibold px-2 py-0.5 rounded-md"
@@ -110,7 +113,6 @@ function OrderRow({ project, stages, type, onClick }) {
   );
 }
 
-/* ── Pipeline panel ─────────────────────────────────────────────── */
 function PipelinePanel({ title, icon: Icon, type, projects, stages, loading, router }) {
   const stats = useMemo(() => computeStats(projects, stages), [projects, stages]);
   const recent = useMemo(() =>
@@ -121,8 +123,13 @@ function PipelinePanel({ title, icon: Icon, type, projects, stages, loading, rou
   );
 
   return (
-    <div className="bg-card border border-border rounded-xl flex flex-col overflow-hidden">
-      {/* Panel header */}
+    <div
+      className={cn(
+        "bg-card border border-border rounded-xl flex flex-col overflow-hidden",
+        "shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ease-out cursor-pointer"
+      )}
+      onClick={() => router.push(`/dashboard/${type}`)}
+    >
       <div className="px-5 py-4 border-b border-border flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="h-7 w-7 rounded-lg bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center">
@@ -136,7 +143,6 @@ function PipelinePanel({ title, icon: Icon, type, projects, stages, loading, rou
           </div>
         </div>
 
-        {/* Mini stats */}
         {!loading && (
           <div className="flex items-center gap-3 shrink-0">
             <div className="text-center">
@@ -157,7 +163,6 @@ function PipelinePanel({ title, icon: Icon, type, projects, stages, loading, rou
         )}
       </div>
 
-      {/* Stage distribution bar */}
       {!loading && projects.length > 0 && (
         <div className="px-5 py-3 border-b border-border/60">
           <div className="flex h-1.5 rounded-full overflow-hidden gap-px">
@@ -193,7 +198,6 @@ function PipelinePanel({ title, icon: Icon, type, projects, stages, loading, rou
         </div>
       )}
 
-      {/* Order list */}
       <div className="flex-1 overflow-y-auto">
         {loading ? (
           <div className="p-4 space-y-3">
@@ -227,19 +231,6 @@ function PipelinePanel({ title, icon: Icon, type, projects, stages, loading, rou
             />
           ))
         )}
-      </div>
-
-      {/* Footer */}
-      <div className="px-4 py-3 border-t border-border/60 bg-muted/20 flex items-center justify-between">
-        <p className="text-[11.5px] text-muted-foreground/50">
-          {loading ? "Loading…" : `Showing ${recent.length} of ${projects.length}`}
-        </p>
-        <button
-          onClick={() => router.push(`/dashboard/${type}`)}
-          className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
-        >
-          View all <ArrowRight className="h-3.5 w-3.5" />
-        </button>
       </div>
     </div>
   );
@@ -297,62 +288,53 @@ export default function DashboardPage() {
     {
       label: "Stuck",
       value: totalStuck,
-      sub: "Need attention",
+      sub: "Needs attention",
       icon: AlertTriangle,
-      accent: { bg: "bg-danger-50 dark:bg-danger-900/20", icon: "text-danger-500", value: "text-danger-600 dark:text-danger-400" },
+      accent: { bg: "bg-danger-50 dark:bg-danger-900/20", icon: "text-danger-600 dark:text-danger-400", value: "text-danger-600 dark:text-danger-400" },
     },
     {
       label: "Closed",
       value: totalClosed,
-      sub: "Completed",
+      sub: "Successfully completed",
       icon: CheckCircle2,
-      accent: { bg: "bg-success-50 dark:bg-success-800/20", icon: "text-success-600", value: "text-success-700 dark:text-success-400" },
+      accent: { bg: "bg-success-50 dark:bg-success-900/20", icon: "text-success-600 dark:text-success-400", value: "text-success-600 dark:text-success-400" },
     },
   ];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5 max-w-[1400px]">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between gap-4 p-5 lg:p-7 border-b border-border">
         <div>
-          <h1 className="text-[22px] font-bold text-foreground tracking-tight">Dashboard</h1>
-          <p className="text-[13px] text-muted-foreground/70 mt-0.5">Live pipeline overview across B2C and B2B.</p>
+          <h1 className="text-xl lg:text-2xl font-bold text-foreground">Dashboard</h1>
+          <p className="text-[12.5px] text-muted-foreground/60 mt-1">
+            {loading ? "Loading overview…" : `Last refreshed: ${lastRefresh?.toLocaleTimeString()}`}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          {lastRefresh && (
-            <p className="text-[11.5px] text-muted-foreground/50 hidden sm:block">
-              Updated {lastRefresh.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-            </p>
+        <button
+          onClick={load}
+          disabled={loading}
+          className={cn(
+            "inline-flex items-center gap-2 h-9 px-4 rounded-lg border border-border bg-card",
+            "text-[13px] font-semibold text-foreground hover:bg-muted/60 transition-colors"
           )}
-          <button
-            onClick={load}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-muted/50 text-[12.5px] font-medium text-foreground/70 transition-all disabled:opacity-50"
-          >
-            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
-            Refresh
-          </button>
-          <button
-            onClick={() => router.push("/dashboard/add-orders")}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-[12.5px] font-semibold transition-all shadow-[0_2px_8px_rgba(13,148,120,0.25)]"
-          >
-            <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
-            Add Order
-          </button>
-        </div>
+        >
+          <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+          Refresh
+        </button>
       </div>
 
-      {/* Metrics row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {metrics.map(m => (
-          <MetricCard key={m.label} {...m} loading={loading} />
+      {/* Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 px-5 lg:px-7">
+        {metrics.map((m, i) => (
+          <MetricCard key={i} {...m} loading={loading} />
         ))}
       </div>
 
       {/* Pipeline panels */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 px-5 lg:px-7 pb-7">
         <PipelinePanel
-          title="B2C Pipeline"
+          title="B2C Orders"
           icon={GitBranch}
           type="b2c"
           projects={b2c}
@@ -361,7 +343,7 @@ export default function DashboardPage() {
           router={router}
         />
         <PipelinePanel
-          title="B2B Pipeline"
+          title="B2B Orders"
           icon={Building2}
           type="b2b"
           projects={b2b}

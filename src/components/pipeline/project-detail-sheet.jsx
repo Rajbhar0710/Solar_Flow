@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   MapPin, Phone, Zap, User, Calendar, Clock,
   CheckCircle2, Circle, ArrowRight, ArrowLeft,
@@ -149,6 +149,7 @@ export function ProjectDetailSheet({ project, allStages, pipelineType, open, onC
               <div className="flex-1 min-w-0">
                 <p className="text-[11px] font-mono text-muted-foreground mb-1 tracking-wide">{project.id}</p>
                 <DialogTitle className="text-xl font-bold text-foreground leading-tight">{name}</DialogTitle>
+                <DialogDescription className="sr-only">Project details for {name} - {project.id}</DialogDescription>
 
                 {pipelineType === "b2c" && (
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">

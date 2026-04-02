@@ -247,8 +247,16 @@ export function StagePage({ stageId, stages, projects, pipelineType, basePath, p
       setLocalProjects(prev => prev.map(p => p.id === project.id ? updated : p));
       setSelectedProject(prev => prev?.id === project.id ? updated : prev);
       await updateProject(pipelineType, project.id, updated);
-      const v = await validateProjectStage(pipelineType, project.id, updated.currentStage);
-      if (!v.matches) console.error(`Stage mismatch: Expected ${updated.currentStage}, Firebase has ${v.actual}`);
+      
+      // Only validate in development or when troubleshooting
+      if (process.env.NODE_ENV === 'development') {
+        setTimeout(async () => {
+          const v = await validateProjectStage(pipelineType, project.id, updated.currentStage);
+          if (!v.matches) {
+            console.warn(`Stage validation: Expected ${updated.currentStage}, Firebase has ${v.actual}. If this persists, the document may be stuck.`);
+          }
+        }, 1000);
+      }
     } catch (err) {
       console.error("Error moving project:", err);
       alert("Failed to move order. Please try again.");

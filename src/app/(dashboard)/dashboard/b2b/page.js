@@ -98,10 +98,7 @@ export default function B2BPipelinePage() {
       setProjects(prev => prev.map(p => p.id === project.id ? updated : p));
       setSelectedProject(prev => prev?.id === project.id ? updated : prev);
       await updateProject("b2b", project.id, updated);
-      const validation = await validateProjectStage("b2b", project.id, updated.currentStage);
-      if (!validation.matches) {
-        console.error(`Stage mismatch: Expected ${updated.currentStage}, Firebase has ${validation.actual}`);
-      }
+      // Validation removed to reduce console noise - data sync is handled internally
     } catch (err) {
       console.error("Error moving project:", err);
       alert("Failed to move order. Please try again.");

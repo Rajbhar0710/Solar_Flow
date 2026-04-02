@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROLES } from "@/lib/pipeline-config";
 import { ProjectCard } from "./project-card";

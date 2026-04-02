@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, AlertTriangle, MapPin, Zap, Building2 } from "lucide-react";
+import { Clock, AlertTriangle, MapPin, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROLES, getDaysInStage, isStuck } from "@/lib/pipeline-config";
 
